@@ -12,8 +12,8 @@ CC      ?= gcc
 CFLAGS  += -Wall -Wextra -std=gnu11 -O2 -Iinclude
 LDFLAGS +=
 
-# Moduły wspólne, linkowane do każdego programu (na razie brak).
-COMMON_SRC :=
+# Moduły wspólne, linkowane do każdego programu.
+COMMON_SRC := src/error.c src/util.c
 COMMON_OBJ := $(COMMON_SRC:src/%.c=build/%.o)
 
 # Programy (każdy ma swój plik src/<nazwa>.c z funkcją main).
