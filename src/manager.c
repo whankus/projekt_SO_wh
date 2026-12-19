@@ -1,13 +1,14 @@
 /*
  * manager.c - proces Kierownik (proces główny symulacji).
  *
- * Etap 1: tylko wczytanie i walidacja parametrów uruchomienia.
+ * Etap 2: wczytanie parametrów, utworzenie i usunięcie obiektów IPC.
  *
  * Użycie:
  *   ./bin/manager [-n klienci] [-c max_naraz] [-t ms_na_godzine] [-s ziarno]
  */
 #include "common.h"
 #include "error.h"
+#include "ipc.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -73,11 +74,25 @@ static void parse_args(int argc, char **argv, struct config *cfg)
 int main(int argc, char **argv)
 {
     struct config cfg;
+    struct ipc_ids ids;
+    struct shared_state *st;
 
     error_set_progname("manager");
     parse_args(argc, argv, &cfg);
 
     printf("Car rental simulation: clients=%ld max_active=%ld ms_per_hour=%ld seed=%ld\n",
            cfg.clients, cfg.max_active, cfg.ms_per_hour, cfg.seed);
+
+    /* Tworzymy pamięć dzieloną, semafory i dwie kolejki komunikatów. */
+    ipc_create(&ids, (int)cfg.max_active);
+    st = shm_attach(ids.shmid);
+
+    printf("IPC created: shm=%d sem=%d queue_points=%d queue_service=%d (slots=%d)\n",
+           ids.shmid, ids.semid, ids.qid_points, ids.qid_service,
+           sem_value(ids.semid, SEM_CLIENT_SLOTS));
+
+    /* Na razie tylko sprzątamy - procesy dojdą w kolejnych etapach. */
+    shm_detach(st);
+    ipc_remove(&ids);
     return EXIT_SUCCESS;
 }

@@ -13,14 +13,14 @@ CFLAGS  += -Wall -Wextra -std=gnu11 -O2 -Iinclude
 LDFLAGS +=
 
 # Moduły wspólne, linkowane do każdego programu.
-COMMON_SRC := src/error.c src/util.c
+COMMON_SRC := src/error.c src/util.c src/ipc.c
 COMMON_OBJ := $(COMMON_SRC:src/%.c=build/%.o)
 
 # Programy (każdy ma swój plik src/<nazwa>.c z funkcją main).
 PROGRAMS := manager
 BINS     := $(PROGRAMS:%=bin/%)
 
-.PHONY: all clean run test
+.PHONY: all clean run test ipc-clean
 
 all: $(BINS)
 
@@ -44,6 +44,14 @@ run: all | logs
 
 test: all
 	./tests/run_all.sh
+
+# Awaryjne usunięcie obiektów IPC tego użytkownika (np. po kill -9 Kierownika).
+# ipcs wypisuje tabelę, awk wybiera identyfikatory (kolumna 2) z naszym loginem,
+# xargs wywołuje ipcrm dla każdego z nich.
+ipc-clean:
+	-ipcs -m | awk -v u="$$(whoami)" '$$3 == u { print $$2 }' | xargs -n1 ipcrm -m
+	-ipcs -s | awk -v u="$$(whoami)" '$$3 == u { print $$2 }' | xargs -n1 ipcrm -s
+	-ipcs -q | awk -v u="$$(whoami)" '$$3 == u { print $$2 }' | xargs -n1 ipcrm -q
 
 clean:
 	rm -rf build bin logs/*.log
