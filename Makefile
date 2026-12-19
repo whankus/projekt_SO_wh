@@ -17,7 +17,7 @@ COMMON_SRC := src/error.c src/util.c src/ipc.c
 COMMON_OBJ := $(COMMON_SRC:src/%.c=build/%.o)
 
 # Programy (każdy ma swój plik src/<nazwa>.c z funkcją main).
-PROGRAMS := manager
+PROGRAMS := manager reservation cashier employee generator
 BINS     := $(PROGRAMS:%=bin/%)
 
 .PHONY: all clean run test ipc-clean

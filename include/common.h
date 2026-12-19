@@ -122,6 +122,8 @@ struct shared_state {
     /* --- czas symulacji --- */
     int64_t start_ms;  /* chwila startu (zegar CLOCK_MONOTONIC, w ms) */
     int ms_per_hour;   /* ile ms rzeczywistych trwa 1 godzina symulacji */
+    unsigned int seed; /* ziarno losowania podane Kierownikowi */
+    int total_clients; /* ilu klientów ma utworzyć generator */
 
     /* --- PIDy procesów, żeby Kierownik wiedział, komu wysłać sygnał --- */
     pid_t manager_pid;
@@ -175,7 +177,9 @@ enum msg_kind {
     MSG_DEPOSIT,            /* zablokuj kaucję przy wydaniu auta */
     MSG_SETTLE,             /* rozlicz zwrot (opłaty dodatkowe) */
     /* każdy -> pytający */
-    MSG_REPLY
+    MSG_REPLY,
+    /* Kierownik -> pracownik/rezerwacja/kasa: zakończ pracę */
+    MSG_SHUTDOWN
 };
 
 /* Wynik w odpowiedzi (pole result). */
@@ -209,6 +213,7 @@ struct message {
     long mtype;
     int kind;            /* enum msg_kind */
     pid_t sender;        /* PID nadawcy: na ten mtype przyjdzie odpowiedź */
+    pid_t client_pid;    /* PID klienta, którego dotyczy sprawa */
     int client_id;       /* numer klienta (do logów) */
     int point;           /* punkt, którego dotyczy sprawa */
     int cls;             /* klasa zamówiona / wydana */
